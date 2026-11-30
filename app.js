@@ -156,24 +156,145 @@ document.addEventListener("DOMContentLoaded", () => {
     glowRange.addEventListener("input", () => setGlow(glowRange.value, true));
   }
 
-  // Playlist -> songs -> video preview. Keep this interaction flow intact.
+  // Dual-source music engine: YouTube embeds + local audio files.
   const playlistGrid = document.getElementById("playlistGrid");
   const songList = document.getElementById("songList");
   const videoView = document.getElementById("videoView");
   const contentTitle = document.getElementById("contentTitle");
+  const trackList = document.getElementById("trackList");
+  const libraryEmpty = document.getElementById("libraryEmpty");
+  const addYoutubeTrack = document.getElementById("addYoutubeTrack");
+  const importAudioTracks = document.getElementById("importAudioTracks");
+  const audioFilePicker = document.getElementById("audioFilePicker");
+  const trackModal = document.getElementById("trackModal");
+  const youtubeTrackForm = document.getElementById("youtubeTrackForm");
+  const youtubeTrackTitle = document.getElementById("youtubeTrackTitle");
+  const youtubeTrackArtist = document.getElementById("youtubeTrackArtist");
+  const youtubeTrackUrl = document.getElementById("youtubeTrackUrl");
+  const playerStage = document.getElementById("playerStage");
+  const nowPlayingTitle = document.getElementById("nowPlayingTitle");
+  const nowPlayingArtist = document.getElementById("nowPlayingArtist");
+  const nowPlayingSource = document.getElementById("nowPlayingSource");
+  const togglePlayback = document.getElementById("togglePlayback");
+  const previousTrack = document.getElementById("previousTrack");
+  const nextTrack = document.getElementById("nextTrack");
+  const expandPlayer = document.getElementById("expandPlayer");
+
   const playlistNames = {
     romantic: "Romantic", relax: "Relax & Chill", arabic: "Arabic Hits",
     classic: "Classic Music", feeling: "Deep Feelings", energy: "Party Vibes"
   };
-  let currentPlaylist = "Romantic";
-  function showSongs(name) {
-    currentPlaylist = name;
+  const playlistKeys = Object.keys(playlistNames);
+  let currentPlaylist = "romantic";
+  let currentTrackId = null;
+  let currentAudio = null;
+  let currentObjectUrl = null;
+  let youtubePlayer = null;
+  let youtubeReadyPromise = null;
+  let isPlaying = false;
+  let tracks = loadTrackMetadata();
+
+  function loadTrackMetadata() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem("infMusic.tracks") || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) { return []; }
+  }
+  function saveTrackMetadata() {
+    try { localStorage.setItem("infMusic.tracks", JSON.stringify(tracks)); }
+    catch (_) { alert("The browser could not save your music library metadata."); }
+  }
+  function makeId() {
+    return `track-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+  function getCurrentTracks() {
+    return tracks.filter((track) => track.playlist === currentPlaylist);
+  }
+  function formatDuration(seconds) {
+    if (!Number.isFinite(seconds) || seconds <= 0) return "—:—";
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60).toString().padStart(2, "0");
+    return `${mins}:${secs}`;
+  }
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[char]));
+  }
+  function extractYoutubeId(raw) {
+    const value = String(raw || "").trim();
+    if (/^[a-zA-Z0-9_-]{11}$/.test(value)) return value;
+    try {
+      const url = new URL(value);
+      if (url.hostname === "youtu.be" || url.hostname.endsWith(".youtu.be")) {
+        return url.pathname.split("/").filter(Boolean)[0] || null;
+      }
+      if (url.hostname.includes("youtube.com")) {
+        if (url.pathname === "/watch") return url.searchParams.get("v");
+        const parts = url.pathname.split("/").filter(Boolean);
+        if (["embed", "shorts", "live"].includes(parts[0])) return parts[1] || null;
+      }
+    } catch (_) { return null; }
+    return null;
+  }
+
+  // IndexedDB stores actual audio bytes; localStorage stores only track metadata.
+  const DB_NAME = "INFMusicLoungeLibrary";
+  const DB_VERSION = 1;
+  let dbPromise = null;
+  function openMusicDB() {
+    if (!("indexedDB" in window)) return Promise.reject(new Error("IndexedDB is not available in this WebView."));
+    if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("audioFiles")) db.createObjectStore("audioFiles", { keyPath: "id" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Could not open local music storage."));
+    });
+    return dbPromise;
+  }
+  async function saveAudioBlob(id, file) {
+    const db = await openMusicDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("audioFiles", "readwrite");
+      tx.objectStore("audioFiles").put({ id, blob: file, name: file.name, type: file.type });
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error("Could not save this audio file."));
+    });
+  }
+  async function getAudioBlob(id) {
+    const db = await openMusicDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("audioFiles", "readonly");
+      const request = tx.objectStore("audioFiles").get(id);
+      request.onsuccess = () => resolve(request.result?.blob || null);
+      request.onerror = () => reject(request.error || new Error("Could not read this audio file."));
+    });
+  }
+  async function deleteAudioBlob(id) {
+    try {
+      const db = await openMusicDB();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("audioFiles", "readwrite");
+        tx.objectStore("audioFiles").delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (_) {}
+  }
+
+  function showSongs(key) {
+    currentPlaylist = key;
     playlistGrid.classList.add("is-hidden");
     videoView.classList.add("is-hidden");
     songList.classList.remove("is-hidden");
-    contentTitle.textContent = name;
+    contentTitle.textContent = playlistNames[key] || "Playlist";
+    renderTrackList();
   }
   function showPlaylists() {
+    stopCurrentPlayback();
     songList.classList.add("is-hidden");
     videoView.classList.add("is-hidden");
     playlistGrid.classList.remove("is-hidden");
@@ -185,14 +306,264 @@ document.addEventListener("DOMContentLoaded", () => {
     videoView.classList.remove("is-hidden");
     contentTitle.textContent = "Now Playing";
   }
-  document.querySelectorAll("[data-playlist]").forEach((card) => card.addEventListener("click", () => showSongs(playlistNames[card.dataset.playlist] || "Playlist")));
+  document.querySelectorAll("[data-playlist]").forEach((card) => {
+    card.addEventListener("click", () => showSongs(card.dataset.playlist));
+  });
   document.getElementById("backToPlaylists")?.addEventListener("click", showPlaylists);
-  document.querySelectorAll("[data-song]").forEach((song) => song.addEventListener("click", showVideo));
   document.getElementById("backToSongs")?.addEventListener("click", () => {
     videoView.classList.add("is-hidden");
+    videoView.classList.remove("is-expanded");
     songList.classList.remove("is-hidden");
-    contentTitle.textContent = currentPlaylist;
+    contentTitle.textContent = playlistNames[currentPlaylist] || "Playlist";
   });
+
+  function renderTrackList() {
+    if (!trackList) return;
+    const list = getCurrentTracks();
+    if (!list.length) {
+      trackList.innerHTML = `<div class="library-empty" id="libraryEmpty"><i data-lucide="music-4"></i><strong>This playlist is waiting for music</strong><span>Add a YouTube link or import audio files from this device</span></div>`;
+      if (window.lucide) window.lucide.createIcons({ root: trackList });
+      return;
+    }
+    trackList.innerHTML = list.map((track) => `
+      <button class="track-row ${track.id === currentTrackId ? "is-playing" : ""}" type="button" data-track-id="${escapeHTML(track.id)}">
+        <span class="track-row-art"><i data-lucide="${track.source === "youtube" ? "youtube" : "music-2"}"></i></span>
+        <span class="track-row-meta"><strong>${escapeHTML(track.title)}</strong><small>${escapeHTML(track.artist || (track.source === "youtube" ? "YouTube" : "Local audio"))}</small></span>
+        <span class="track-row-duration">${escapeHTML(track.duration || "—:—")}</span>
+        <i data-lucide="${track.id === currentTrackId && isPlaying ? "volume-2" : "play-circle"}"></i>
+      </button>`).join("");
+    if (window.lucide) window.lucide.createIcons({ root: trackList });
+    trackList.querySelectorAll("[data-track-id]").forEach((row) => {
+      row.addEventListener("click", () => playTrack(row.dataset.trackId));
+    });
+  }
+
+  function openTrackModal() {
+    trackModal?.classList.remove("is-hidden");
+    youtubeTrackForm?.reset();
+    setTimeout(() => youtubeTrackTitle?.focus(), 30);
+  }
+  function closeTrackModal() { trackModal?.classList.add("is-hidden"); }
+  addYoutubeTrack?.addEventListener("click", openTrackModal);
+  trackModal?.querySelectorAll("[data-close-modal]").forEach((el) => el.addEventListener("click", closeTrackModal));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeTrackModal();
+  });
+  youtubeTrackForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const videoId = extractYoutubeId(youtubeTrackUrl.value);
+    if (!videoId) {
+      alert("Please enter a valid YouTube video link or 11-character video ID.");
+      youtubeTrackUrl.focus();
+      return;
+    }
+    const track = {
+      id: makeId(), playlist: currentPlaylist, source: "youtube", videoId,
+      title: youtubeTrackTitle.value.trim(), artist: youtubeTrackArtist.value.trim(),
+      duration: "—:—", addedAt: Date.now()
+    };
+    if (!track.title) return;
+    tracks.push(track);
+    saveTrackMetadata();
+    closeTrackModal();
+    renderTrackList();
+  });
+
+  importAudioTracks?.addEventListener("click", () => audioFilePicker?.click());
+  audioFilePicker?.addEventListener("change", async () => {
+    const files = [...(audioFilePicker.files || [])];
+    if (!files.length) return;
+    importAudioTracks.disabled = true;
+    const originalLabel = importAudioTracks.innerHTML;
+    importAudioTracks.innerHTML = '<i data-lucide="loader-circle"></i><span>Importing…</span>';
+    try {
+      for (const file of files) {
+        if (!file.type.startsWith("audio/") && !/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)) continue;
+        const id = makeId();
+        await saveAudioBlob(id, file);
+        const title = file.name.replace(/\.[^.]+$/, "");
+        tracks.push({ id, playlist: currentPlaylist, source: "local", title, artist: "Local audio", duration: "—:—", addedAt: Date.now() });
+      }
+      saveTrackMetadata();
+      renderTrackList();
+    } catch (error) {
+      alert(`Could not import audio: ${error.message}`);
+    } finally {
+      audioFilePicker.value = "";
+      importAudioTracks.disabled = false;
+      importAudioTracks.innerHTML = originalLabel;
+      if (window.lucide) window.lucide.createIcons();
+    }
+  });
+
+  function clearPlayerStage() {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.removeAttribute("src");
+      currentAudio.load();
+      currentAudio = null;
+    }
+    if (currentObjectUrl) {
+      URL.revokeObjectURL(currentObjectUrl);
+      currentObjectUrl = null;
+    }
+    if (youtubePlayer) {
+      try { youtubePlayer.destroy(); } catch (_) {}
+      youtubePlayer = null;
+    }
+    playerStage.innerHTML = `<div class="player-empty" id="playerEmpty"><div class="video-art"><i data-lucide="audio-lines"></i></div><span class="video-label">INF AUDIO PLAYER</span><span class="video-note">Choose a track to begin listening</span></div>`;
+    if (window.lucide) window.lucide.createIcons({ root: playerStage });
+    isPlaying = false;
+    updatePlaybackButton();
+  }
+  function updatePlaybackButton() {
+    if (!togglePlayback) return;
+    togglePlayback.innerHTML = `<i data-lucide="${isPlaying ? "pause" : "play"}"></i>`;
+    togglePlayback.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+    if (window.lucide) window.lucide.createIcons({ root: togglePlayback });
+  }
+  function updateNowPlaying(track) {
+    nowPlayingTitle.textContent = track.title;
+    nowPlayingArtist.textContent = track.artist || (track.source === "youtube" ? "YouTube" : "Local audio");
+    nowPlayingSource.textContent = track.source === "youtube" ? "YOUTUBE" : "LOCAL AUDIO";
+  }
+  async function ensureYoutubeAPI() {
+    if (window.YT?.Player) return;
+    if (!youtubeReadyPromise) {
+      youtubeReadyPromise = new Promise((resolve, reject) => {
+        const previousCallback = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          try { if (typeof previousCallback === "function") previousCallback(); } catch (_) {}
+          resolve();
+        };
+        const existing = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+        if (!existing) {
+          const script = document.createElement("script");
+          script.src = "https://www.youtube.com/iframe_api";
+          script.onerror = () => reject(new Error("YouTube player API could not be loaded."));
+          document.head.appendChild(script);
+        }
+      });
+    }
+    return youtubeReadyPromise;
+  }
+  async function playTrack(id) {
+    const track = tracks.find((item) => item.id === id);
+    if (!track) return;
+    currentTrackId = id;
+    showVideo();
+    updateNowPlaying(track);
+    renderTrackList();
+    clearPlayerStage();
+
+    if (track.source === "youtube") {
+      playerStage.innerHTML = '<div id="ytPlayer" class="yt-player-host"></div>';
+      try {
+        await ensureYoutubeAPI();
+        youtubePlayer = new YT.Player("ytPlayer", {
+          width: "100%", height: "100%", videoId: track.videoId,
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1 },
+          events: {
+            onReady: (event) => { event.target.playVideo(); },
+            onStateChange: (event) => {
+              if (event.data === YT.PlayerState.PLAYING) isPlaying = true;
+              else if ([YT.PlayerState.PAUSED, YT.PlayerState.ENDED, YT.PlayerState.CUED].includes(event.data)) isPlaying = false;
+              if (event.data === YT.PlayerState.ENDED) playAdjacent(1);
+              updatePlaybackButton();
+              renderTrackList();
+            },
+            onError: (event) => {
+              nowPlayingArtist.textContent = `YouTube playback error (${event.data}). This video may block embedding.`;
+              isPlaying = false;
+              updatePlaybackButton();
+            }
+          }
+        });
+      } catch (error) {
+        playerStage.innerHTML = `<div class="player-empty"><strong>Could not load YouTube</strong><span class="video-note">${escapeHTML(error.message)}</span></div>`;
+      }
+    } else {
+      try {
+        const blob = await getAudioBlob(track.id);
+        if (!blob) throw new Error("The original audio file is missing. Please import it again.");
+        currentObjectUrl = URL.createObjectURL(blob);
+        playerStage.innerHTML = `<audio id="localAudioPlayer" controls autoplay playsinline preload="metadata"></audio>`;
+        currentAudio = playerStage.querySelector("audio");
+        currentAudio.src = currentObjectUrl;
+        currentAudio.addEventListener("play", () => { isPlaying = true; updatePlaybackButton(); });
+        currentAudio.addEventListener("pause", () => { isPlaying = false; updatePlaybackButton(); });
+        currentAudio.addEventListener("ended", () => playAdjacent(1));
+        currentAudio.addEventListener("loadedmetadata", () => {
+          track.duration = formatDuration(currentAudio.duration);
+          saveTrackMetadata();
+          renderTrackList();
+        });
+        currentAudio.addEventListener("error", () => {
+          nowPlayingArtist.textContent = "This audio format could not be played by this browser.";
+        });
+        const playPromise = currentAudio.play();
+        if (playPromise?.catch) playPromise.catch(() => {
+          nowPlayingArtist.textContent = "Tap play in the audio controls to start playback.";
+        });
+      } catch (error) {
+        playerStage.innerHTML = `<div class="player-empty"><strong>Could not open audio</strong><span class="video-note">${escapeHTML(error.message)}</span></div>`;
+      }
+    }
+    renderTrackList();
+  }
+  function getCurrentTrackIndex() {
+    return getCurrentTracks().findIndex((track) => track.id === currentTrackId);
+  }
+  function playAdjacent(direction) {
+    const list = getCurrentTracks();
+    if (!list.length) return;
+    const index = getCurrentTrackIndex();
+    const nextIndex = (index + direction + list.length) % list.length;
+    playTrack(list[nextIndex].id);
+  }
+  function stopCurrentPlayback() {
+    clearPlayerStage();
+    currentTrackId = null;
+    nowPlayingTitle.textContent = "Nothing playing";
+    nowPlayingArtist.textContent = "Choose a track from your library";
+    nowPlayingSource.textContent = "READY";
+    renderTrackList();
+  }
+  togglePlayback?.addEventListener("click", () => {
+    if (currentAudio) {
+      if (currentAudio.paused) currentAudio.play().catch(() => {});
+      else currentAudio.pause();
+    } else if (youtubePlayer?.getPlayerState) {
+      const state = youtubePlayer.getPlayerState();
+      if (state === YT.PlayerState.PLAYING) youtubePlayer.pauseVideo();
+      else youtubePlayer.playVideo();
+    }
+  });
+  previousTrack?.addEventListener("click", () => playAdjacent(-1));
+  nextTrack?.addEventListener("click", () => playAdjacent(1));
+  expandPlayer?.addEventListener("click", () => {
+    videoView.classList.toggle("is-expanded");
+    expandPlayer.innerHTML = `<i data-lucide="${videoView.classList.contains("is-expanded") ? "minimize-2" : "maximize-2"}"></i>`;
+    if (window.lucide) window.lucide.createIcons({ root: expandPlayer });
+  });
+
+  // Initialize playlist counts and saved track library.
+  function updatePlaylistCounts() {
+    document.querySelectorAll("[data-playlist]").forEach((card) => {
+      const key = card.dataset.playlist;
+      const count = tracks.filter((track) => track.playlist === key).length;
+      const countNode = card.querySelector(".playlist-count");
+      if (countNode) countNode.textContent = `${count} ${count === 1 ? "song" : "songs"}`;
+    });
+  }
+  updatePlaylistCounts();
+  document.querySelectorAll("[data-playlist]").forEach((card) => {
+    const originalHandler = card;
+    // Counts are derived from the saved local library; no demo tracks are preloaded.
+  });
+  const originalSaveTracks = saveTrackMetadata;
+  saveTrackMetadata = function() { originalSaveTracks(); updatePlaylistCounts(); };
+  renderTrackList();
 
   // Microphone visual state only; actual audio capture comes in the next phase.
   const micOn = document.getElementById("micOn");
