@@ -460,3 +460,45 @@ body.nav-hidden .app-shell {
   .track-modal-card { padding:22px 18px; }
   .video-view.is-expanded { inset:7px; }
 }
+
+
+/* 13. Mobile-safe YouTube dialog and native file chooser activation */
+.track-modal {
+  height:100vh;
+  height:100dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  align-items:start;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  -webkit-overflow-scrolling:touch;
+}
+.track-modal-card {
+  width:min(100%,410px);
+  max-height:calc(100vh - 28px);
+  max-height:calc(100dvh - max(28px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 28px));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  margin:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.track-modal-card input { min-height:42px; }
+.file-import-label { position:relative;overflow:hidden; }
+.file-import-label input[type="file"] {
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;
+  margin:0;padding:0;border:0;cursor:pointer;
+}
+.file-import-label.is-disabled { opacity:.55;pointer-events:none; }
+@media (max-width:620px) {
+  .track-modal { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+  .track-modal-card { gap:8px;padding:19px 16px; }
+  .track-modal-card h3 { font-size:18px; }
+  .track-modal-card p { font-size:11px; }
+  .track-modal-card label { font-size:10px; }
+  .track-modal-card input { font-size:16px;min-height:44px; }
+  .modal-actions { position:sticky;bottom:-19px;padding:10px 0 max(4px, env(safe-area-inset-bottom));margin-top:5px;background:linear-gradient(180deg,rgba(8,24,18,0),rgba(8,24,18,.98) 28%); }
+  .modal-actions button { min-height:42px; }
+}
