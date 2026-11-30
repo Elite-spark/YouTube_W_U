@@ -356,3 +356,34 @@ body.nav-hidden .app-shell { padding-top:var(--page-pad); }
 }
 
 @media (max-width:700px){ .theme-grid{max-height:260px;} .nav-shell{max-width:calc(100vw - 26px);} .app-shell{padding-top:calc(var(--page-pad) + var(--nav-height) + 10px);} body.nav-hidden .app-shell{padding-top:var(--page-pad);} }
+
+/* 10. Final overlay + Clear Glass behavior fixes */
+/* The navigation is a floating layer and never participates in page layout. */
+.topbar { z-index: 100; }
+.nav-handle { z-index: 101; }
+.app-shell {
+  padding-top: var(--page-pad) !important;
+  transition: none;
+}
+body.nav-hidden .app-shell {
+  padding-top: var(--page-pad) !important;
+}
+
+/* Clear Glass removes the translucent fill and blur from content surfaces,
+   while preserving borders, spacing, shadows and the premium structure. */
+body.clear-glass .main-glass-panel,
+body.clear-glass .settings-card,
+body.clear-glass .playlist-card,
+body.clear-glass .song-row,
+body.clear-glass .avatar-footer {
+  background: rgba(8, 24, 19, .055) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.clear-glass .playlist-card:hover,
+body.clear-glass .song-row:hover {
+  background: rgba(var(--accent-rgb), .075) !important;
+}
+body.clear-glass .main-glass-panel::before {
+  opacity: .28;
+}
