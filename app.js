@@ -294,7 +294,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTrackList();
   }
   function showPlaylists() {
-    stopCurrentPlayback();
+    // Navigation changes the visible view only; playback continues in the background.
     songList.classList.add("is-hidden");
     videoView.classList.add("is-hidden");
     playlistGrid.classList.remove("is-hidden");
@@ -377,8 +377,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!files.length) return;
     importAudioTracks.classList.add("is-disabled");
     importAudioTracks.setAttribute("aria-disabled", "true");
-    const originalLabel = importAudioTracks.innerHTML;
-    importAudioTracks.innerHTML = '<i data-lucide="loader-circle"></i><span>Importing…</span>';
+    const importLabelText = importAudioTracks.querySelector("span");
+    if (importLabelText) importLabelText.textContent = "Importing…";
     try {
       for (const file of files) {
         if (!file.type.startsWith("audio/") && !/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(file.name)) continue;
@@ -395,8 +395,8 @@ document.addEventListener("DOMContentLoaded", () => {
       audioFilePicker.value = "";
       importAudioTracks.classList.remove("is-disabled");
       importAudioTracks.removeAttribute("aria-disabled");
-      importAudioTracks.innerHTML = originalLabel;
-      if (window.lucide) window.lucide.createIcons();
+      const importLabelText = importAudioTracks.querySelector("span");
+      if (importLabelText) importLabelText.textContent = "Import audio";
     }
   });
 
