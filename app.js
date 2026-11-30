@@ -14,6 +14,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (window.lucide) window.lucide.createIcons();
 
+  // Persistent visual preferences (safe when browser storage is unavailable).
+  const getSaved = (key, fallback) => {
+    try { const value = localStorage.getItem(`infMusic.${key}`); return value === null ? fallback : value; }
+    catch (_) { return fallback; }
+  };
+  const setSaved = (key, value) => {
+    try { localStorage.setItem(`infMusic.${key}`, String(value)); }
+    catch (_) { /* Storage may be disabled by the browser or hosting mode. */ }
+  };
+
   // Main page navigation
   function showSettings() {
     homeView.classList.remove("is-active");
@@ -48,16 +58,18 @@ document.addEventListener("DOMContentLoaded", () => {
   // Start collapsed: the handle is the only visible navigation affordance.
   hideNav();
 
-  // Accent palette — nine options. CSS variables recolor the avatar,
-  // infinity artwork, ring, navigation and active controls together.
-  document.querySelectorAll("[data-accent]").forEach((button) => {
-    button.addEventListener("click", () => {
-      body.dataset.theme = button.dataset.accent;
-      document.querySelectorAll("[data-accent]").forEach((item) => {
-        item.classList.toggle("active", item === button);
-      });
-    });
+  // Accent palette — apply, highlight and persist the selected accent.
+  const accentButtons = [...document.querySelectorAll("[data-accent]")];
+  function setAccent(theme, persist = false) {
+    if (!accentButtons.some((button) => button.dataset.accent === theme)) theme = "emerald";
+    body.dataset.theme = theme;
+    accentButtons.forEach((button) => button.classList.toggle("active", button.dataset.accent === theme));
+    if (persist) setSaved("accent", theme);
+  }
+  accentButtons.forEach((button) => {
+    button.addEventListener("click", () => setAccent(button.dataset.accent, true));
   });
+  setAccent(getSaved("accent", body.dataset.theme || "emerald"));
 
   // Nine atmospheric wallpapers. The same image is used in the thumbnail
   // and as the page background so the preview matches the selected scene.
@@ -73,44 +85,76 @@ document.addEventListener("DOMContentLoaded", () => {
     ember: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2200&q=85"
   };
   const scene = document.querySelector(".scene-bg");
-  document.querySelectorAll("[data-wallpaper]").forEach((button) => {
+  const wallpaperButtons = [...document.querySelectorAll("[data-wallpaper]")];
+  function setWallpaper(key, persist = false) {
+    if (!wallpaperImages[key]) key = "emerald";
+    wallpaperButtons.forEach((button) => button.classList.toggle("active", button.dataset.wallpaper === key));
+    const imageUrl = wallpaperImages[key];
+    if (scene && imageUrl) {
+      scene.style.background = `linear-gradient(115deg,rgba(4,17,12,.52),rgba(5,22,16,.22) 48%,rgba(13,15,20,.42)),url("${imageUrl}") center/cover no-repeat`;
+    }
+    if (persist) setSaved("wallpaper", key);
+  }
+  wallpaperButtons.forEach((button) => {
     const key = button.dataset.wallpaper;
     const imageUrl = wallpaperImages[key];
     const preview = button.querySelector(".theme-preview");
     if (preview && imageUrl) preview.style.backgroundImage = `linear-gradient(145deg,rgba(0,0,0,.05),rgba(0,0,0,.35)),url("${imageUrl}")`;
-    button.addEventListener("click", () => {
-      document.querySelectorAll("[data-wallpaper]").forEach((item) => item.classList.toggle("active", item === button));
-      if (scene && imageUrl) {
-        scene.style.background = `linear-gradient(115deg,rgba(4,17,12,.52),rgba(5,22,16,.22) 48%,rgba(13,15,20,.42)),url("${imageUrl}") center/cover no-repeat`;
-      }
-    });
+    button.addEventListener("click", () => setWallpaper(key, true));
   });
+  setWallpaper(getSaved("wallpaper", "emerald"));
 
   // Glass levels and clear glass state
+
   const glassButtons = [...document.querySelectorAll("[data-glass]")];
   const clearGlassButton = document.getElementById("clearGlass");
-  function setGlass(level) {
-    body.dataset.glass = level;
-    body.classList.remove("clear-glass");
-    clearGlassButton?.classList.remove("active");
-    glassButtons.forEach((item) => item.classList.toggle("active", item.dataset.glass === level));
+
+  function applyClearGlass(on) {
+    body.classList.toggle("clearGlass", Boolean(on));
+    clearGlassButton?.classList.toggle("is-active", Boolean(on));
+    clearGlassButton?.setAttribute("aria-pressed", String(Boolean(on)));
+    setSaved("clearGlass", on ? "1" : "0");
   }
-  glassButtons.forEach((button) => button.addEventListener("click", () => setGlass(button.dataset.glass)));
-  clearGlassButton?.addEventListener("click", () => {
-    const enabled = !body.classList.contains("clear-glass");
-    body.classList.toggle("clear-glass", enabled);
-    clearGlassButton.classList.toggle("active", enabled);
-    glassButtons.forEach((item) => item.classList.toggle("active", !enabled && item.dataset.glass === body.dataset.glass));
+
+  function setGlass(level, persist = false) {
+    if (!["high", "medium", "low"].includes(level)) level = "medium";
+    body.dataset.glass = level;
+    glassButtons.forEach((item) => item.classList.toggle("active", item.dataset.glass === level));
+    if (persist) setSaved("glass", level);
+  }
+
+  // Restore saved blur level before the user interacts with the settings.
+  setGlass(getSaved("glass", body.dataset.glass || "medium"));
+
+  glassButtons.forEach((button) => {
+    button.addEventListener("click", () => setGlass(button.dataset.glass, true));
   });
 
-  // Glow preview
+  clearGlassButton?.addEventListener("click", (e) => {
+    e.preventDefault();
+    applyClearGlass(!body.classList.contains("clearGlass"));
+  });
+
+  applyClearGlass(getSaved("clearGlass", "0") === "1");
+
+  // Clear Glass is restored once above through applyClearGlass().
+  // Keep the rest of the page initialization running normally.
+
+  // Glow preview and persistence.
   const glowRange = document.getElementById("glowRange");
   const glowValue = document.getElementById("glowValue");
-  glowRange?.addEventListener("input", () => {
-    const value = Number(glowRange.value);
+  function setGlow(rawValue, persist = false) {
+    if (!glowRange) return;
+    const value = Math.max(10, Math.min(100, Number(rawValue) || 70));
+    glowRange.value = String(value);
     if (glowValue) glowValue.textContent = `${value}%`;
     document.documentElement.style.setProperty("--glow-power", value / 100);
-  });
+    if (persist) setSaved("glow", value);
+  }
+  if (glowRange) {
+    setGlow(getSaved("glow", glowRange.value || "70"));
+    glowRange.addEventListener("input", () => setGlow(glowRange.value, true));
+  }
 
   // Playlist -> songs -> video preview. Keep this interaction flow intact.
   const playlistGrid = document.getElementById("playlistGrid");
@@ -160,3 +204,4 @@ document.addEventListener("DOMContentLoaded", () => {
   // confirmed URLs. Their anchors remain ready for the final addresses.
   document.querySelectorAll('[data-external]').forEach((link) => link.addEventListener("click", (event) => event.preventDefault()));
 });
+// Glass levels and clear glass state
