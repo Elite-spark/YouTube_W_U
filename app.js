@@ -369,11 +369,14 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTrackList();
   });
 
-  importAudioTracks?.addEventListener("click", () => audioFilePicker?.click());
+  // The file input sits transparently over its visible label. This uses a
+  // direct user activation, which is more reliable in Android WebViews than
+  // calling input.click() from a separate button handler.
   audioFilePicker?.addEventListener("change", async () => {
     const files = [...(audioFilePicker.files || [])];
     if (!files.length) return;
-    importAudioTracks.disabled = true;
+    importAudioTracks.classList.add("is-disabled");
+    importAudioTracks.setAttribute("aria-disabled", "true");
     const originalLabel = importAudioTracks.innerHTML;
     importAudioTracks.innerHTML = '<i data-lucide="loader-circle"></i><span>Importing…</span>';
     try {
@@ -390,7 +393,8 @@ document.addEventListener("DOMContentLoaded", () => {
       alert(`Could not import audio: ${error.message}`);
     } finally {
       audioFilePicker.value = "";
-      importAudioTracks.disabled = false;
+      importAudioTracks.classList.remove("is-disabled");
+      importAudioTracks.removeAttribute("aria-disabled");
       importAudioTracks.innerHTML = originalLabel;
       if (window.lucide) window.lucide.createIcons();
     }
