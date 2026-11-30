@@ -211,8 +211,10 @@
                 <button class="back-button" id="backToPlaylists" type="button"><i data-lucide="arrow-left"></i> Playlists</button>
                 <div class="library-actions">
                   <button class="library-action" id="addYoutubeTrack" type="button"><i data-lucide="youtube"></i><span>YouTube</span></button>
-                  <button class="library-action" id="importAudioTracks" type="button"><i data-lucide="folder-plus"></i><span>Import audio</span></button>
-                  <input id="audioFilePicker" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple hidden>
+                  <label class="library-action file-import-label" id="importAudioTracks">
+                    <i data-lucide="folder-plus"></i><span>Import audio</span>
+                    <input id="audioFilePicker" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,audio/mpeg,audio/mp4,audio/wav,audio/ogg" multiple>
+                  </label>
                 </div>
               </div>
               <div class="track-list" id="trackList">
@@ -346,4 +348,3 @@
   <script src="app.js"></script>
 </body>
 </html>
-
