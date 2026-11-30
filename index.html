@@ -1,127 +1,315 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Video Experience</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    <style>
-        :root {
-            --glow-color: #00d2ff;
-            --bg-color: #000;
-            --accent-color: #ff0055;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            margin: 25;
-            font-family: 'Segoe UI', sans-serif;
-            overflow-x: hidden;
-            display: flex;
-            align-items: center;
-            height: 100vh;
-        }
-
-        .swiper {
-            width: 100%;
-            padding: 50px 0;
-        }
-
-        .swiper-slide {
-            width: auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center; /* لتوسيط الزر تحت الكرت */
-        }
-
-        /* حاوية الكارت */
-        .card-container {
-            position: relative;
-            transition: all 0.5s ease;
-        }
-
-        .video-card {
-            width: 250px;
-            height: 150px;
-            background: #000;
-            border-radius: 15px;
-            box-shadow: 0 0 20px var(--glow-color);
-            overflow: hidden;
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-
-
-    </style>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#071711">
+  <title>INF_Music Lounge</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-theme="emerald" data-glass="medium">
+  <div class="scene-bg" aria-hidden="true">
+    <div class="scene-vignette"></div>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="grain"></div>
+  </div>
 
-    <div class="swiper mySwiper">
-        <div class="swiper-wrapper">
-            <div class="swiper-slide">
-                <div class="card-container">
-                    <div class="video-card" id="vid1">
-                        <iframe width="560" height="315" src="https://www.youtube.com/embed/UKKSf07b5hI?si=2Z8iiaZ2JyPXEdB5" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                    
-                </div>
+  <!-- Top navigation: remains independent from the main glass panel -->
+  <header class="topbar" id="topbar">
+    <nav class="nav-shell" aria-label="Main navigation">
+      <a class="nav-brand" href="#" aria-label="INF Music Lounge home">
+        <span class="brand-mark"><i data-lucide="audio-waveform"></i></span>
+        <span class="brand-name">INF<span>_</span>Music Lounge</span>
+      </a>
+      <span class="nav-divider"></span>
+      <a class="nav-link" href="#" data-external="smart">
+        <i data-lucide="house"></i><span>INF_Smart</span>
+      </a>
+      <span class="nav-divider"></span>
+      <a class="nav-link" href="#" data-external="clock">
+        <i data-lucide="clock-3"></i><span>INF_Clock</span>
+      </a>
+      <span class="nav-divider"></span>
+      <button class="nav-link settings-link" id="settingsNav" type="button">
+        <i data-lucide="settings-2"></i><span>Settings</span>
+      </button>
+      <span class="nav-spacer"></span>
+      <span class="nav-divider nav-mic-divider"></span>
+      <button class="mic-button is-on" id="micOn" type="button" aria-label="Enable microphone">
+        <i data-lucide="mic"></i><span>Mic</span>
+      </button>
+      <button class="mic-button is-off" id="micOff" type="button" aria-label="Disable microphone">
+        <i data-lucide="mic-off"></i>
+      </button>
+      <button class="nav-more" id="navMore" type="button" aria-label="Collapse navigation">
+        <i data-lucide="chevron-up"></i>
+      </button>
+    </nav>
+  </header>
+  <button class="nav-handle" id="navHandle" type="button" aria-label="Show navigation">
+    <i data-lucide="chevron-down"></i>
+  </button>
+
+  <main class="app-shell">
+    <!-- HOME VIEW -->
+    <section class="view home-view is-active" id="homeView" aria-label="Music lounge home">
+      <div class="main-glass-panel">
+        <!-- Left half: fixed identity and avatar -->
+        <section class="identity-panel">
+          <div class="identity-topline">
+            <div class="identity-heading">
+              <span class="eyebrow">YOUR PERSONAL SOUNDSPACE</span>
+              <h1>INF <em>Music Lounge</em></h1>
+              <p class="identity-subtitle">Let the music find its way.</p>
+            </div>
+            <div class="live-status"><span class="status-dot"></span><span>LOUNGE READY</span></div>
+          </div>
+
+          <div class="avatar-stage">
+            <div class="stage-orbit orbit-outer"></div>
+            <div class="stage-orbit orbit-inner"></div>
+            <div class="orbit-tick-ring"></div>
+            <div class="audio-ring" aria-hidden="true">
+              <span class="ring-bar b1"></span><span class="ring-bar b2"></span>
+              <span class="ring-bar b3"></span><span class="ring-bar b4"></span>
+              <span class="ring-bar b5"></span><span class="ring-bar b6"></span>
+              <span class="ring-bar b7"></span><span class="ring-bar b8"></span>
+              <span class="ring-bar b9"></span><span class="ring-bar b10"></span>
+              <span class="ring-bar b11"></span><span class="ring-bar b12"></span>
+              <span class="ring-bar b13"></span><span class="ring-bar b14"></span>
+              <span class="ring-bar b15"></span><span class="ring-bar b16"></span>
+              <span class="ring-bar b17"></span><span class="ring-bar b18"></span>
+              <span class="ring-bar b19"></span><span class="ring-bar b20"></span>
+              <span class="ring-bar b21"></span><span class="ring-bar b22"></span>
+              <span class="ring-bar b23"></span><span class="ring-bar b24"></span>
+              <span class="ring-bar b25"></span><span class="ring-bar b26"></span>
+              <span class="ring-bar b27"></span><span class="ring-bar b28"></span>
+              <span class="ring-bar b29"></span><span class="ring-bar b30"></span>
+              <span class="ring-bar b31"></span><span class="ring-bar b32"></span>
+              <span class="ring-bar b33"></span><span class="ring-bar b34"></span>
+              <span class="ring-bar b35"></span><span class="ring-bar b36"></span>
+              <span class="ring-bar b37"></span><span class="ring-bar b38"></span>
+              <span class="ring-bar b39"></span><span class="ring-bar b40"></span>
+              <span class="ring-bar b41"></span><span class="ring-bar b42"></span>
+              <span class="ring-bar b43"></span><span class="ring-bar b44"></span>
+              <span class="ring-bar b45"></span><span class="ring-bar b46"></span>
+              <span class="ring-bar b47"></span><span class="ring-bar b48"></span>
             </div>
 
-            <div class="swiper-slide">
-                <div class="card-container">
-                    <div class="video-card" id="vid2">
-                        <iframe width="560" height="315" src="https://www.youtube.com/embed/p_ZtM3cSVGE?si=nZZKtZFdfME7fuwt" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                    
-                </div>
+            <div class="avatar-core">
+              <div class="core-halo"></div>
+              <svg class="infinity-art" viewBox="0 0 520 270" role="img" aria-label="Glowing three-dimensional infinity avatar">
+                <defs>
+                  <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="var(--avatar-light)"/>
+                    <stop offset=".24" stop-color="var(--accent)"/>
+                    <stop offset=".48" stop-color="var(--avatar-light)"/>
+                    <stop offset=".72" stop-color="var(--avatar-dark)"/>
+                    <stop offset="1" stop-color="var(--accent)"/>
+                  </linearGradient>
+                  <linearGradient id="goldUnder" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="var(--avatar-light)" stop-opacity=".8"/>
+                    <stop offset="1" stop-color="var(--avatar-dark)" stop-opacity=".12"/>
+                  </linearGradient>
+                  <filter id="softGlow" x="-50%" y="-80%" width="200%" height="260%">
+                    <feGaussianBlur stdDeviation="8" result="blur"/>
+                    <feColorMatrix in="blur" type="matrix" values="1 0 0 0 .2  0 1 0 0 .13  0 0 1 0 .02  0 0 0 .9 0" result="tint"/>
+                    <feMerge><feMergeNode in="tint"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                  <filter id="tightGlow" x="-30%" y="-40%" width="160%" height="180%">
+                    <feGaussianBlur stdDeviation="2.2" result="b"/>
+                    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <path d="M72 135 C112 30 207 35 260 135 C313 235 408 240 448 135 C408 30 313 35 260 135 C207 235 112 240 72 135Z"
+                      fill="none" stroke="var(--avatar-dark)" stroke-width="29" opacity=".25" transform="translate(0 12)"/>
+                <path d="M72 135 C112 30 207 35 260 135 C313 235 408 240 448 135 C408 30 313 35 260 135 C207 235 112 240 72 135Z"
+                      fill="none" stroke="url(#goldStroke)" stroke-width="17" stroke-linecap="round" filter="url(#softGlow)"/>
+                <path d="M72 135 C112 30 207 35 260 135 C313 235 408 240 448 135 C408 30 313 35 260 135 C207 235 112 240 72 135Z"
+                      fill="none" stroke="var(--avatar-light)" stroke-width="3.2" stroke-linecap="round" opacity=".9" filter="url(#tightGlow)"/>
+                <path d="M80 128 C122 44 205 49 252 135" fill="none" stroke="var(--avatar-light)" stroke-width="2.2" opacity=".78"/>
+                <path d="M268 135 C315 221 398 226 440 142" fill="none" stroke="var(--avatar-light)" stroke-width="2.2" opacity=".72"/>
+                <g fill="#f8dc8c" filter="url(#tightGlow)">
+                  <circle cx="82" cy="116" r="3.2"/><circle cx="112" cy="76" r="2.2"/>
+                  <circle cx="175" cy="53" r="2.5"/><circle cx="244" cy="111" r="2.2"/>
+                  <circle cx="278" cy="158" r="2.8"/><circle cx="350" cy="215" r="2.2"/>
+                  <circle cx="421" cy="185" r="2.7"/><circle cx="440" cy="145" r="2.4"/>
+                </g>
+              </svg>
+              <div class="core-caption">INFINITE SOUND · INFINITE MOOD</div>
+            </div>
+            <div class="particle p1"></div><div class="particle p2"></div>
+            <div class="particle p3"></div><div class="particle p4"></div>
+            <div class="particle p5"></div><div class="particle p6"></div>
+            <div class="particle p7"></div><div class="particle p8"></div>
+          </div>
+
+          <div class="avatar-footer">
+            <div class="sound-state">
+              <span class="sound-state-icon"><i data-lucide="audio-lines"></i></span>
+              <div><strong>Sound response</strong><small>Waiting for your rhythm</small></div>
+            </div>
+            <div class="mini-wave" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right half: dynamic music content -->
+        <section class="content-panel" id="contentPanel">
+          <div class="content-heading">
+            <div>
+              <span class="eyebrow">CURATED FOR YOUR MOMENT</span>
+              <h2 id="contentTitle">Our Playlists</h2>
+            </div>
+            <button class="text-action" id="viewAll" type="button">View all <i data-lucide="arrow-up-right"></i></button>
+          </div>
+
+          <div class="content-scroll">
+            <div class="playlist-grid" id="playlistGrid">
+              <button class="playlist-card playlist-romantic" data-playlist="romantic">
+                <span class="playlist-image"><i data-lucide="heart"></i></span>
+                <span class="playlist-info"><strong>Romantic</strong><small>Love in every note</small></span>
+                <span class="playlist-count">120 songs</span>
+                <span class="card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="playlist-card playlist-relax" data-playlist="relax">
+                <span class="playlist-image"><i data-lucide="waves"></i></span>
+                <span class="playlist-info"><strong>Relax &amp; Chill</strong><small>Slow down, breathe</small></span>
+                <span class="playlist-count">98 songs</span>
+                <span class="card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="playlist-card playlist-arabic" data-playlist="arabic">
+                <span class="playlist-image"><i data-lucide="music-2"></i></span>
+                <span class="playlist-info"><strong>Arabic Hits</strong><small>Sounds close to home</small></span>
+                <span class="playlist-count">150 songs</span>
+                <span class="card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="playlist-card playlist-classic" data-playlist="classic">
+                <span class="playlist-image"><i data-lucide="piano"></i></span>
+                <span class="playlist-info"><strong>Classic Music</strong><small>Timeless compositions</small></span>
+                <span class="playlist-count">85 songs</span>
+                <span class="card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="playlist-card playlist-feeling" data-playlist="feeling">
+                <span class="playlist-image"><i data-lucide="flower-2"></i></span>
+                <span class="playlist-info"><strong>Deep Feelings</strong><small>For the quieter hours</small></span>
+                <span class="playlist-count">112 songs</span>
+                <span class="card-play"><i data-lucide="play"></i></span>
+              </button>
+              <button class="playlist-card playlist-energy" data-playlist="energy">
+                <span class="playlist-image"><i data-lucide="headphones"></i></span>
+                <span class="playlist-info"><strong>Party Vibes</strong><small>Bring the energy</small></span>
+                <span class="playlist-count">90 songs</span>
+                <span class="card-play"><i data-lucide="play"></i></span>
+              </button>
             </div>
 
-            <div class="swiper-slide">
-                <div class="card-container">
-                    <div class="video-card" id="vid3">
-                        <iframe width="560" height="315" src="https://www.youtube.com/embed/zml-0PjoqbM?si=oxAoZq0_4P0tXUeb" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                    
-                </div>
-            </div>
-            
-            <div class="swiper-slide">
-                <div class="card-container">
-                    <div class="video-card" id="vid4">
-                        <iframe width="560" height="315" src="https://www.youtube.com/embed/KmQhy-Gg2nU?si=4imVCgpvLkog4sLf" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                    
-                </div>
+            <div class="song-list is-hidden" id="songList">
+              <div class="list-toolbar">
+                <button class="back-button" id="backToPlaylists" type="button"><i data-lucide="arrow-left"></i> Playlists</button>
+                <span class="list-caption">SELECT A TRACK TO PREVIEW</span>
+              </div>
+              <button class="song-row" data-song="0"><span class="song-thumb thumb-one"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>Perfect</strong><small>Ed Sheeran · Romantic</small></span><span class="song-duration">4:23</span><i data-lucide="play-circle"></i></button>
+              <button class="song-row" data-song="1"><span class="song-thumb thumb-two"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>All of Me</strong><small>John Legend · Romantic</small></span><span class="song-duration">4:29</span><i data-lucide="play-circle"></i></button>
+              <button class="song-row" data-song="2"><span class="song-thumb thumb-three"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>Until I Found You</strong><small>Stephen Sanchez · Romantic</small></span><span class="song-duration">2:57</span><i data-lucide="play-circle"></i></button>
+              <button class="song-row" data-song="3"><span class="song-thumb thumb-four"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>Make You Feel My Love</strong><small>Adele · Romantic</small></span><span class="song-duration">3:32</span><i data-lucide="play-circle"></i></button>
+              <button class="song-row" data-song="4"><span class="song-thumb thumb-five"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>Say You Won't Let Go</strong><small>James Arthur · Romantic</small></span><span class="song-duration">3:31</span><i data-lucide="play-circle"></i></button>
             </div>
 
-            <div class="swiper-slide">
-                <div class="card-container">
-                    <div class="video-card" id="vid5">
-                        <iframe width="560" height="315" src="https://www.youtube.com/embed/mhlmAEf8rm4?si=2hHYLPQjGKwgwdWl" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                    
-                </div>
+            <div class="video-view is-hidden" id="videoView">
+              <div class="video-placeholder">
+                <div class="video-art"><i data-lucide="music-2"></i></div>
+                <span class="video-label">YOUTUBE PLAYER PREVIEW</span>
+                <button class="video-play" type="button" aria-label="Play preview"><i data-lucide="play"></i></button>
+                <span class="video-note">The official embedded player will appear here</span>
+              </div>
+              <div class="video-controls">
+                <button type="button" aria-label="Previous"><i data-lucide="skip-back"></i></button>
+                <button class="control-main" type="button" aria-label="Play"><i data-lucide="play"></i></button>
+                <button type="button" aria-label="Next"><i data-lucide="skip-forward"></i></button>
+                <span class="control-spacer"></span>
+                <button id="backToSongs" type="button"><i data-lucide="list-music"></i><span>Back to songs</span></button>
+                <button type="button" aria-label="Expand"><i data-lucide="maximize-2"></i></button>
+              </div>
             </div>
+          </div>
+
+          <div class="content-bottom">
+            <span><i data-lucide="headphones"></i> A little space for better moods</span>
+            <span class="content-bottom-right">INF AUDIO EXPERIENCE <i data-lucide="sparkles"></i></span>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW: separate page, not a modal -->
+    <section class="view settings-view" id="settingsView" aria-label="Music lounge settings">
+      <div class="settings-header">
+        <div>
+          <span class="eyebrow">PERSONALIZE YOUR EXPERIENCE</span>
+          <h2>Lounge Settings</h2>
+          <p>Shape the atmosphere. Keep the sound yours.</p>
         </div>
-    </div>
+        <button class="back-home" id="backHome" type="button"><i data-lucide="arrow-left"></i> Back to Lounge</button>
+      </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-    <script>
-        var swiper = new Swiper(".mySwiper", {
-            effect: "coverflow",
-            grabCursor: true,
-            centeredSlides: true,
-            slidesPerView: "auto",
-            spaceBetween: 20, // تقريب المسافات كما طلبت
-            loop: true,
-        });
+      <div class="settings-layout">
+        <section class="settings-card atmosphere-card">
+          <div class="settings-card-heading"><div><span class="section-kicker">01 / ENVIRONMENT</span><h3>Atmospheric Themes &amp; Wallpapers</h3><p>Select your primary visual atmosphere.</p></div><i data-lucide="image"></i></div>
+          <div class="theme-grid">
+            <button class="theme-option active" data-wallpaper="emerald"><span class="theme-preview preview-emerald"></span><span><strong>Silent Emerald</strong><small>Emerald forest · Default</small></span><i data-lucide="check-circle-2"></i></button>
+            <button class="theme-option" data-wallpaper="ocean"><span class="theme-preview preview-ocean"></span><span><strong>Deep Ocean</strong><small>Midnight blue · Calm</small></span><i data-lucide="check-circle-2"></i></button>
+            <button class="theme-option" data-wallpaper="midnight"><span class="theme-preview preview-midnight"></span><span><strong>Midnight Amethyst</strong><small>Smoky violet · After dark</small></span><i data-lucide="check-circle-2"></i></button>
+            <button class="theme-option" data-wallpaper="forest"><span class="theme-preview preview-forest"></span><span><strong>Forest Dusk</strong><small>Deep woodland · Quiet</small></span><i data-lucide="check-circle-2"></i></button>
+            <button class="theme-option" data-wallpaper="desert"><span class="theme-preview preview-desert"></span><span><strong>Desert Glow</strong><small>Warm sand · Golden hour</small></span><i data-lucide="check-circle-2"></i></button>
+            <button class="theme-option" data-wallpaper="aurora"><span class="theme-preview preview-aurora"></span><span><strong>Polar Aurora</strong><small>Northern lights · Dreamy</small></span><i data-lucide="check-circle-2"></i></button>
+            <button class="theme-option" data-wallpaper="lavender"><span class="theme-preview preview-lavender"></span><span><strong>Lavender Haze</strong><small>Soft purple · Serene</small></span><i data-lucide="check-circle-2"></i></button>
+            <button class="theme-option" data-wallpaper="coast"><span class="theme-preview preview-coast"></span><span><strong>Coastal Mist</strong><small>Sea breeze · Minimal</small></span><i data-lucide="check-circle-2"></i></button>
+            <button class="theme-option" data-wallpaper="ember"><span class="theme-preview preview-ember"></span><span><strong>Ember Night</strong><small>Warm dusk · Intimate</small></span><i data-lucide="check-circle-2"></i></button>
+          </div>
+        </section>
 
-    </script>
+        <section class="settings-card glass-card">
+          <div class="settings-card-heading"><div><span class="section-kicker">02 / SURFACE</span><h3>Glass Blur Intensity</h3><p>Choose how much of the world shows through.</p></div><i data-lucide="layers-2"></i></div>
+          <div class="blur-options">
+            <button class="blur-option" data-glass="high"><span>High Blur</span><strong>90%</strong></button>
+            <button class="blur-option active" data-glass="medium"><span>Medium Blur</span><strong>50%</strong></button>
+            <button class="blur-option" data-glass="low"><span>Light Blur</span><strong>20%</strong></button>
+          </div>
+          <button class="clear-glass" id="clearGlass"><i data-lucide="scan-eye"></i><span><strong>Clear Glass</strong><small>Remove the glass fill and blur</small></span><span class="switch"></span></button>
+        </section>
+
+        <section class="settings-card accent-card">
+          <div class="settings-card-heading"><div><span class="section-kicker">03 / COLOR &amp; LIGHT</span><h3>Accent Color &amp; Glow</h3><p>The avatar, audio ring and details follow your accent.</p></div><i data-lucide="sun"></i></div>
+          <div class="swatches">
+            <button class="swatch gold" data-accent="gold" aria-label="Gold accent"></button>
+            <button class="swatch emerald active" data-accent="emerald" aria-label="Emerald accent"></button>
+            <button class="swatch blue" data-accent="blue" aria-label="Blue accent"></button>
+            <button class="swatch violet" data-accent="violet" aria-label="Violet accent"></button>
+            <button class="swatch rose" data-accent="rose" aria-label="Rose accent"></button>
+            <button class="swatch ice" data-accent="ice" aria-label="Ice accent"></button>
+            <button class="swatch amber" data-accent="amber" aria-label="Amber accent"></button>
+            <button class="swatch crimson" data-accent="crimson" aria-label="Crimson accent"></button>
+            <button class="swatch lavender" data-accent="lavender" aria-label="Lavender accent"></button>
+          </div>
+          <div class="glow-control"><label for="glowRange">Glow intensity</label><output id="glowValue">70%</output><input id="glowRange" type="range" min="10" max="100" value="70"></div>
+        </section>
+
+        <section class="settings-card avatar-settings">
+          <div class="settings-card-heading"><div><span class="section-kicker">04 / AVATAR</span><h3>Infinity Avatar</h3><p>Visual response preferences. Audio behavior will be connected later.</p></div><i data-lucide="orbit"></i></div>
+          <div class="setting-line"><span><strong>Ambient movement</strong><small>Subtle idle animation</small></span><span class="switch is-enabled"></span></div>
+          <div class="setting-line"><span><strong>Particle effects</strong><small>Light trails around Infinity</small></span><span class="switch is-enabled"></span></div>
+          <div class="setting-line"><span><strong>Audio ring response</strong><small>React to microphone input</small></span><span class="switch is-enabled"></span></div>
+        </section>
+      </div>
+      <footer class="settings-footer"><span>INF_MUSIC LOUNGE</span><span>YOUR SPACE · YOUR SOUND</span></footer>
+    </section>
+  </main>
+
+  <!-- Lucide icons are visual only at this stage. Core behavior will be implemented in app.js. -->
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
