@@ -47,9 +47,30 @@ body[data-theme="lavender"] { --accent:#c2a0f0; --accent-rgb:194,160,240; --gold
 body[data-glass="high"] { --blur: 30px; --glass: rgba(13,34,27,.62); }
 body[data-glass="medium"] { --blur: 18px; --glass: rgba(13,34,27,.48); }
 body[data-glass="low"] { --blur: 7px; --glass: rgba(13,34,27,.34); }
-body.clear-glass { --blur: 0px; --glass: rgba(13,34,27,.10); --glass-strong: rgba(8,24,19,.20); }
-body.clear-glass .main-glass-panel, body.clear-glass .settings-card { background:rgba(13,34,27,.10); backdrop-filter:blur(0) saturate(135%); -webkit-backdrop-filter:blur(0) saturate(135%); }
-
+body.clearGlass { --blur: 0px; }
+body.clearGlass .main-glass-panel,
+body.clearGlass .settings-card,
+body.clearGlass .playlist-card,
+body.clearGlass .song-row,
+body.clearGlass .avatar-footer {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.clearGlass .playlist-card:hover,
+body.clearGlass .song-row:hover {
+  background: rgba(var(--accent-rgb), .06) !important;
+}
+body.clearGlass .main-glass-panel::before { opacity: .2; }
+#clearGlass.is-active .switch {
+  background: rgba(var(--accent-rgb), .55);
+  border-color: rgba(var(--accent-rgb), .75);
+}
+#clearGlass.is-active .switch::after {
+  left: 18px;
+  background: #f3fff6;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
 /* 02. Reset and background scene */
 * { box-sizing: border-box; }
 html, body { width:100%; min-height:100%; margin:0; }
@@ -295,12 +316,22 @@ body.nav-hidden .app-shell { padding-top:var(--page-pad); }
 .blur-option strong { font-size:9px;font-weight:500;color:var(--muted-2); }
 .blur-option.active { border-color:rgba(var(--accent-rgb),.65);background:rgba(var(--accent-rgb),.10);color:var(--accent); }
 .blur-option.active strong { color:var(--accent); }
-.clear-glass { width:100%;display:flex;align-items:center;gap:11px;margin-top:12px;padding:12px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(255,255,255,.045);text-align:left;cursor:pointer; }
-.clear-glass>i { width:19px;color:var(--accent); }.clear-glass span:nth-child(2){flex:1}.clear-glass strong,.clear-glass small{display:block}.clear-glass strong{font-size:10px}.clear-glass small{margin-top:3px;color:var(--muted);font-size:8px}
-.switch { position:relative;width:35px;height:19px;border-radius:20px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.16); }
-.switch::after { content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#d6ddd6;transition:.2s; }
-.clear-glass.active .switch,.switch.is-enabled { background:rgba(var(--accent-rgb),.55);border-color:rgba(var(--accent-rgb),.75); }
-.clear-glass.active .switch::after,.switch.is-enabled::after { left:18px;background:#f3fff6;box-shadow:0 0 8px var(--accent-glow); }
+.clear-glass {
+  width:100%;margin-top:14px;padding:13px 14px;display:flex;align-items:center;gap:12px;
+  border:1px solid rgba(255,255,255,.14);border-radius:14px;
+  background:rgba(255,255,255,.045);color:var(--text);text-align:left;cursor:pointer;
+  transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.clear-glass:hover { background:rgba(var(--accent-rgb),.075);border-color:rgba(var(--accent-rgb),.35); }
+.clear-glass>svg { width:19px;height:19px;flex:none;color:var(--accent); }
+.clear-glass>span:nth-child(2) { min-width:0;flex:1; }
+.clear-glass strong,.clear-glass small { display:block; }
+.clear-glass strong { font-size:11px;font-weight:650; }
+.clear-glass small { margin-top:4px;color:var(--muted-2);font-size:9px; }
+.switch { position:relative;flex:none;width:35px;height:19px;border-radius:20px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.16);transition:background .2s,border-color .2s; }
+.switch::after { content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#d6ddd6;transition:left .2s,background .2s,box-shadow .2s; }
+#clearGlass.is-active { border-color:rgba(var(--accent-rgb),.48);background:rgba(var(--accent-rgb),.085); }
+#clearGlass.is-active .clear-glass strong { color:var(--accent); }
 .swatches { display:flex;align-items:center;gap:clamp(10px,1.5vw,19px);flex-wrap:wrap;padding:4px 2px 19px; }
 .swatch { width:34px;height:34px;border:2px solid rgba(255,255,255,.22);border-radius:50%;cursor:pointer;position:relative; }
 .swatch.active { outline:2px solid rgba(255,255,255,.9);outline-offset:4px; }
@@ -367,23 +398,4 @@ body.nav-hidden .app-shell { padding-top:var(--page-pad); }
 }
 body.nav-hidden .app-shell {
   padding-top: var(--page-pad) !important;
-}
-
-/* Clear Glass removes the translucent fill and blur from content surfaces,
-   while preserving borders, spacing, shadows and the premium structure. */
-body.clear-glass .main-glass-panel,
-body.clear-glass .settings-card,
-body.clear-glass .playlist-card,
-body.clear-glass .song-row,
-body.clear-glass .avatar-footer {
-  background: rgba(8, 24, 19, .055) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-body.clear-glass .playlist-card:hover,
-body.clear-glass .song-row:hover {
-  background: rgba(var(--accent-rgb), .075) !important;
-}
-body.clear-glass .main-glass-panel::before {
-  opacity: .28;
 }
