@@ -209,29 +209,40 @@
             <div class="song-list is-hidden" id="songList">
               <div class="list-toolbar">
                 <button class="back-button" id="backToPlaylists" type="button"><i data-lucide="arrow-left"></i> Playlists</button>
-                <span class="list-caption">SELECT A TRACK TO PREVIEW</span>
+                <div class="library-actions">
+                  <button class="library-action" id="addYoutubeTrack" type="button"><i data-lucide="youtube"></i><span>YouTube</span></button>
+                  <button class="library-action" id="importAudioTracks" type="button"><i data-lucide="folder-plus"></i><span>Import audio</span></button>
+                  <input id="audioFilePicker" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple hidden>
+                </div>
               </div>
-              <button class="song-row" data-song="0"><span class="song-thumb thumb-one"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>Perfect</strong><small>Ed Sheeran · Romantic</small></span><span class="song-duration">4:23</span><i data-lucide="play-circle"></i></button>
-              <button class="song-row" data-song="1"><span class="song-thumb thumb-two"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>All of Me</strong><small>John Legend · Romantic</small></span><span class="song-duration">4:29</span><i data-lucide="play-circle"></i></button>
-              <button class="song-row" data-song="2"><span class="song-thumb thumb-three"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>Until I Found You</strong><small>Stephen Sanchez · Romantic</small></span><span class="song-duration">2:57</span><i data-lucide="play-circle"></i></button>
-              <button class="song-row" data-song="3"><span class="song-thumb thumb-four"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>Make You Feel My Love</strong><small>Adele · Romantic</small></span><span class="song-duration">3:32</span><i data-lucide="play-circle"></i></button>
-              <button class="song-row" data-song="4"><span class="song-thumb thumb-five"><i data-lucide="music-2"></i></span><span class="song-meta"><strong>Say You Won't Let Go</strong><small>James Arthur · Romantic</small></span><span class="song-duration">3:31</span><i data-lucide="play-circle"></i></button>
+              <div class="track-list" id="trackList">
+                <div class="library-empty" id="libraryEmpty">
+                  <i data-lucide="music-4"></i>
+                  <strong>This playlist is waiting for music</strong>
+                  <span>Add a YouTube link or import audio files from this device</span>
+                </div>
+              </div>
             </div>
 
             <div class="video-view is-hidden" id="videoView">
-              <div class="video-placeholder">
-                <div class="video-art"><i data-lucide="music-2"></i></div>
-                <span class="video-label">YOUTUBE PLAYER PREVIEW</span>
-                <button class="video-play" type="button" aria-label="Play preview"><i data-lucide="play"></i></button>
-                <span class="video-note">The official embedded player will appear here</span>
+              <div class="player-stage" id="playerStage">
+                <div class="player-empty" id="playerEmpty">
+                  <div class="video-art"><i data-lucide="audio-lines"></i></div>
+                  <span class="video-label">INF AUDIO PLAYER</span>
+                  <span class="video-note">Choose a track to begin listening</span>
+                </div>
+              </div>
+              <div class="now-playing-meta">
+                <div><strong id="nowPlayingTitle">Nothing playing</strong><small id="nowPlayingArtist">Choose a track from your library</small></div>
+                <span class="source-chip" id="nowPlayingSource">READY</span>
               </div>
               <div class="video-controls">
-                <button type="button" aria-label="Previous"><i data-lucide="skip-back"></i></button>
-                <button class="control-main" type="button" aria-label="Play"><i data-lucide="play"></i></button>
-                <button type="button" aria-label="Next"><i data-lucide="skip-forward"></i></button>
+                <button id="previousTrack" type="button" aria-label="Previous"><i data-lucide="skip-back"></i></button>
+                <button class="control-main" id="togglePlayback" type="button" aria-label="Play or pause"><i data-lucide="play"></i></button>
+                <button id="nextTrack" type="button" aria-label="Next"><i data-lucide="skip-forward"></i></button>
                 <span class="control-spacer"></span>
                 <button id="backToSongs" type="button"><i data-lucide="list-music"></i><span>Back to songs</span></button>
-                <button type="button" aria-label="Expand"><i data-lucide="maximize-2"></i></button>
+                <button id="expandPlayer" type="button" aria-label="Expand player"><i data-lucide="maximize-2"></i></button>
               </div>
             </div>
           </div>
@@ -308,7 +319,29 @@
     </section>
   </main>
 
-  <!-- Lucide icons are visual only at this stage. Core behavior will be implemented in app.js. -->
+
+  <div class="track-modal is-hidden" id="trackModal" role="dialog" aria-modal="true" aria-labelledby="trackModalTitle">
+    <div class="track-modal-backdrop" data-close-modal></div>
+    <form class="track-modal-card" id="youtubeTrackForm">
+      <button class="modal-close" type="button" data-close-modal aria-label="Close"><i data-lucide="x"></i></button>
+      <span class="section-kicker">ADD TO YOUR LIBRARY</span>
+      <h3 id="trackModalTitle">Add a YouTube track</h3>
+      <p>Paste a YouTube video link. The video must allow embedding to play inside the lounge.</p>
+      <label for="youtubeTrackTitle">Track title</label>
+      <input id="youtubeTrackTitle" name="title" type="text" maxlength="100" placeholder="e.g. My favorite song" required>
+      <label for="youtubeTrackArtist">Artist (optional)</label>
+      <input id="youtubeTrackArtist" name="artist" type="text" maxlength="100" placeholder="Artist name">
+      <label for="youtubeTrackUrl">YouTube URL or video ID</label>
+      <input id="youtubeTrackUrl" name="url" type="text" maxlength="300" placeholder="https://www.youtube.com/watch?v=..." required>
+      <div class="modal-actions">
+        <button class="modal-cancel" type="button" data-close-modal>Cancel</button>
+        <button class="modal-submit" type="submit"><i data-lucide="plus"></i> Add track</button>
+      </div>
+      <small class="modal-hint" id="trackModalHint">Your track is saved in this browser or app installation.</small>
+    </form>
+  </div>
+
+  <!-- Icons and YouTube playback engine. -->
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="app.js"></script>
 </body>
