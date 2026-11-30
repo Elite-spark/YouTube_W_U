@@ -146,29 +146,18 @@
           </div>
 
           <div class="avatar-footer">
-            <div class="sound-state">
-              <span class="sound-state-icon"><i data-lucide="audio-lines"></i></span>
-              <div><strong>Sound response</strong><small>Waiting for your rhythm</small></div>
-            </div>
+            <span class="avatar-headphone" aria-label="Audio experience"><i data-lucide="headphones"></i></span>
             <div class="mini-wave" aria-hidden="true">
               <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
             </div>
-          </div>
-
-          <div class="content-bottom">
-            <span><i data-lucide="headphones"></i> A little space for better moods</span>
-            <span class="content-bottom-right">INF AUDIO EXPERIENCE <i data-lucide="sparkles"></i></span>
           </div>
         </section>
 
         <!-- Right half: dynamic music content -->
         <section class="content-panel" id="contentPanel">
           <div class="content-heading">
-            <div>
-              <span class="eyebrow">CURATED FOR YOUR MOMENT</span>
-              <h2 id="contentTitle">Our Playlists</h2>
-            </div>
-            <button class="text-action" id="viewAll" type="button">View all <i data-lucide="arrow-up-right"></i></button>
+            <span class="eyebrow">CURATED FOR YOUR MOMENT</span>
+            <h2 id="contentTitle">Our Playlists</h2>
           </div>
 
           <div class="content-scroll">
@@ -239,18 +228,22 @@
                   <span class="video-note">Choose a track to begin listening</span>
                 </div>
               </div>
-              <div class="now-playing-meta">
-                <div><strong id="nowPlayingTitle">Nothing playing</strong><small id="nowPlayingArtist">Choose a track from your library</small></div>
-                <span class="source-chip" id="nowPlayingSource">READY</span>
-              </div>
-              <div class="video-controls">
-                <button id="previousTrack" type="button" aria-label="Previous"><i data-lucide="skip-back"></i></button>
-                <button class="control-main" id="togglePlayback" type="button" aria-label="Play or pause"><i data-lucide="play"></i></button>
-                <button id="nextTrack" type="button" aria-label="Next"><i data-lucide="skip-forward"></i></button>
-                <span class="control-spacer"></span>
+              <div class="video-actions">
                 <button id="backToSongs" type="button"><i data-lucide="list-music"></i><span>Back to songs</span></button>
                 <button id="expandPlayer" type="button" aria-label="Expand player"><i data-lucide="maximize-2"></i></button>
               </div>
+            </div>
+          </div>
+
+          <div class="persistent-player" id="persistentPlayer">
+            <div class="now-playing-meta">
+              <div><strong id="nowPlayingTitle">Nothing playing</strong><small id="nowPlayingArtist">Choose a track from your library</small></div>
+              <span class="source-chip" id="nowPlayingSource">READY</span>
+            </div>
+            <div class="video-controls">
+              <button id="previousTrack" type="button" aria-label="Previous"><i data-lucide="skip-back"></i></button>
+              <button class="control-main" id="togglePlayback" type="button" aria-label="Play or pause"><i data-lucide="play"></i></button>
+              <button id="nextTrack" type="button" aria-label="Next"><i data-lucide="skip-forward"></i></button>
             </div>
           </div>
 
