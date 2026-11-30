@@ -502,3 +502,35 @@ body.nav-hidden .app-shell {
   .modal-actions { position:sticky;bottom:-19px;padding:10px 0 max(4px, env(safe-area-inset-bottom));margin-top:5px;background:linear-gradient(180deg,rgba(8,24,18,0),rgba(8,24,18,.98) 28%); }
   .modal-actions button { min-height:42px; }
 }
+
+
+/* 14. v9 layout refinement: footer under avatar, more room for the player */
+.identity-panel > .content-bottom {
+  flex:none;
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid rgba(235,245,237,.10);
+}
+.content-panel > .content-scroll {
+  flex:1;
+  min-height:0;
+}
+.video-view {
+  min-height:100%;
+}
+.video-view:not(.is-expanded) .player-stage {
+  flex:1 1 auto;
+  min-height:150px;
+  aspect-ratio:auto;
+}
+@media (max-width:620px) {
+  .identity-panel { min-height:420px; }
+  .identity-panel > .content-bottom {
+    margin-top:8px;
+    padding-top:9px;
+  }
+  .content-panel { min-height:470px; }
+  .video-view:not(.is-expanded) .player-stage {
+    min-height:190px;
+  }
+}
