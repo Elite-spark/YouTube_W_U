@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const settingsView = document.getElementById("settingsView");
   const navHandle = document.getElementById("navHandle");
   const navMore = document.getElementById("navMore");
+  const fullscreenToggle = document.getElementById("fullscreenToggle");
   const navTimerDelay = 5000;
 
   if (window.lucide) window.lucide.createIcons();
@@ -55,6 +56,40 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   navHandle?.addEventListener("click", () => revealNav(true));
   navMore?.addEventListener("click", hideNav);
+
+  // Browser fullscreen (Chrome/Android supported); keep a graceful fallback.
+  function syncFullscreenButton() {
+    const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    fullscreenToggle?.classList.toggle("is-active", active);
+    fullscreenToggle?.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+    fullscreenToggle?.setAttribute("title", active ? "Exit fullscreen" : "Fullscreen");
+    if (fullscreenToggle) {
+      fullscreenToggle.innerHTML = `<i data-lucide="${active ? "minimize" : "maximize"}"></i><span>Fullscreen</span>`;
+      if (window.lucide) window.lucide.createIcons({ root: fullscreenToggle });
+    }
+  }
+  fullscreenToggle?.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        const target = document.documentElement;
+        if (target.requestFullscreen) await target.requestFullscreen();
+        else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+        else {
+          // Older mobile browsers may not expose the Fullscreen API.
+          body.classList.toggle("app-fullscreen-fallback");
+          fullscreenToggle.classList.toggle("is-active", body.classList.contains("app-fullscreen-fallback"));
+        }
+      }
+    } catch (error) {
+      console.warn("Fullscreen request was not permitted by this browser/container.", error);
+    }
+    syncFullscreenButton();
+  });
+  document.addEventListener("fullscreenchange", syncFullscreenButton);
+  document.addEventListener("webkitfullscreenchange", syncFullscreenButton);
   // Start collapsed: the handle is the only visible navigation affordance.
   hideNav();
 
@@ -372,6 +407,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // The file input sits transparently over its visible label. This uses a
   // direct user activation, which is more reliable in Android WebViews than
   // calling input.click() from a separate button handler.
+  // Open the native chooser from a direct trusted button gesture. This can
+  // work around label-overlay handling differences in some Android WebViews.
+  importAudioTracks?.addEventListener("click", () => {
+    if (importAudioTracks.classList.contains("is-disabled")) return;
+    try { audioFilePicker?.click(); }
+    catch (error) { alert("This app container did not open the device file picker. Try opening the lounge in Chrome."); }
+  });
   audioFilePicker?.addEventListener("change", async () => {
     const files = [...(audioFilePicker.files || [])];
     if (!files.length) return;
