@@ -488,8 +488,9 @@ body.nav-hidden .app-shell {
 .track-modal-card input { min-height:42px; }
 .file-import-label { position:relative;overflow:hidden;font-family:inherit; }
 .audio-file-picker {
-  position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;
-  opacity:0 !important;cursor:pointer;z-index:2;font-size:0;
+  position:absolute !important;width:1px !important;height:1px !important;
+  opacity:0 !important;overflow:hidden;clip:rect(0,0,0,0);
+  clip-path:inset(50%);white-space:nowrap;pointer-events:none;
 }
 .file-import-label.is-disabled { opacity:.55;pointer-events:none; }
 .fullscreen-link { flex:none; }
@@ -661,17 +662,3 @@ body.nav-hidden .app-shell {
     height:100%;
   }
 }
-
-
-/* v11: taller video area (height only); only .content-scroll scrolls */
-.video-view { height:auto; min-height:100%; }
-.video-view:not(.is-expanded) .player-stage {
-  flex:none;
-  aspect-ratio:auto;
-  height:clamp(320px, 58vh, 560px);
-  min-height:320px;
-}
-@media (max-width:620px) {
-  .video-view:not(.is-expanded) .player-stage { height:clamp(340px, 62vh, 560px); min-height:340px; }
-}
-.content-panel > .content-scroll { overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
