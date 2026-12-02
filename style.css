@@ -486,12 +486,17 @@ body.nav-hidden .app-shell {
   -webkit-overflow-scrolling:touch;
 }
 .track-modal-card input { min-height:42px; }
-.file-import-label { position:relative;overflow:hidden; }
-.file-import-label input[type="file"] {
-  position:absolute;inset:0;width:100%;height:100%;opacity:0;
-  margin:0;padding:0;border:0;cursor:pointer;
+.file-import-label { position:relative;overflow:hidden;font-family:inherit; }
+.audio-file-picker {
+  position:absolute !important;width:1px !important;height:1px !important;
+  opacity:0 !important;overflow:hidden;clip:rect(0,0,0,0);
+  clip-path:inset(50%);white-space:nowrap;pointer-events:none;
 }
 .file-import-label.is-disabled { opacity:.55;pointer-events:none; }
+.fullscreen-link { flex:none; }
+.fullscreen-link.is-active { color:var(--accent); }
+:fullscreen { background:var(--bg-deep); }
+:-webkit-full-screen { background:var(--bg-deep); }
 @media (max-width:620px) {
   .track-modal { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
   .track-modal-card { gap:8px;padding:19px 16px; }
