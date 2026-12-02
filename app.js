@@ -628,11 +628,101 @@ document.addEventListener("DOMContentLoaded", () => {
   saveTrackMetadata = function() { originalSaveTracks(); updatePlaylistCounts(); };
   renderTrackList();
 
-  // Microphone visual state only; actual audio capture comes in the next phase.
+  // Live microphone-driven avatar. Audio is analysed locally and never recorded.
   const micOn = document.getElementById("micOn");
   const micOff = document.getElementById("micOff");
-  micOn?.addEventListener("click", () => { micOn.classList.add("is-on"); micOff?.classList.remove("is-on"); });
-  micOff?.addEventListener("click", () => { micOn?.classList.remove("is-on"); micOff.classList.add("is-on"); });
+  const avatarStage = document.querySelector(".avatar-stage");
+  const avatarFooter = document.querySelector(".avatar-footer");
+  const soundStateTitle = document.querySelector(".sound-state strong");
+  const soundStateHint = document.querySelector(".sound-state small");
+  const ringBars = [...document.querySelectorAll(".audio-ring .ring-bar")];
+  let micStream = null;
+  let micContext = null;
+  let micAnalyser = null;
+  let micFrame = 0;
+  let micActive = false;
+  let smoothedLevel = 0;
+
+  function setMicUI(active, title, hint) {
+    micOn?.classList.toggle("is-on", active);
+    micOff?.classList.toggle("is-on", !active);
+    avatarStage?.classList.toggle("is-listening", active);
+    avatarStage?.classList.toggle("is-muted", !active);
+    avatarFooter?.classList.toggle("is-listening", active);
+    if (soundStateTitle) soundStateTitle.textContent = title;
+    if (soundStateHint) soundStateHint.textContent = hint;
+    if (!active) {
+      avatarStage?.style.setProperty("--audio-level", "0");
+      ringBars.forEach((bar, index) => { bar.style.height = ""; bar.style.opacity = ""; });
+    }
+  }
+
+  function stopMicrophone() {
+    micActive = false;
+    if (micFrame) cancelAnimationFrame(micFrame);
+    micFrame = 0;
+    if (micStream) micStream.getTracks().forEach((track) => track.stop());
+    micStream = null;
+    if (micContext) micContext.close().catch(() => {});
+    micContext = null;
+    micAnalyser = null;
+    smoothedLevel = 0;
+    setMicUI(false, "Sound response", "Microphone is off");
+  }
+
+  function animateAvatarAudio() {
+    if (!micActive || !micAnalyser) return;
+    const samples = new Uint8Array(micAnalyser.frequencyBinCount);
+    micAnalyser.getByteFrequencyData(samples);
+    let total = 0;
+    for (let i = 0; i < samples.length; i++) total += samples[i];
+    const raw = samples.length ? total / samples.length / 128 : 0;
+    smoothedLevel += (Math.min(1, raw * 1.9) - smoothedLevel) * (raw > smoothedLevel ? .34 : .12);
+    const level = Math.max(0, Math.min(1, smoothedLevel));
+    avatarStage?.style.setProperty("--audio-level", level.toFixed(3));
+    ringBars.forEach((bar, index) => {
+      const sample = samples[(index * 3) % samples.length] / 255;
+      const pulse = Math.max(.08, sample * .72 + level * .28);
+      const base = index % 5 === 0 ? 21 : index % 3 === 0 ? 15 : 10;
+      bar.style.height = `${base + pulse * (10 + level * 28)}px`;
+      bar.style.opacity = String(.48 + pulse * .5);
+    });
+    if (soundStateTitle) soundStateTitle.textContent = level < .035 ? "Listening quietly" : level < .28 ? "Soft sound detected" : level < .62 ? "Sound in motion" : "High energy detected";
+    if (soundStateHint) soundStateHint.textContent = level < .035 ? "Waiting for your rhythm" : "Avatar responding to your sound";
+    micFrame = requestAnimationFrame(animateAvatarAudio);
+  }
+
+  async function startMicrophone() {
+    if (micActive) return;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setMicUI(false, "Microphone unavailable", "Open in a secure browser or supported app");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+      micStream = stream;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error("Audio analysis is not supported in this browser.");
+      micContext = new AudioContextClass();
+      if (micContext.state === "suspended") await micContext.resume();
+      micAnalyser = micContext.createAnalyser();
+      micAnalyser.fftSize = 256;
+      micAnalyser.smoothingTimeConstant = .72;
+      micContext.createMediaStreamSource(stream).connect(micAnalyser);
+      micActive = true;
+      setMicUI(true, "Microphone active", "Waiting for your rhythm");
+      animateAvatarAudio();
+    } catch (error) {
+      stopMicrophone();
+      setMicUI(false, "Microphone unavailable", error.name === "NotAllowedError" ? "Allow microphone access to activate" : "Could not start audio response");
+    }
+  }
+
+  setMicUI(false, "Sound response", "Microphone is off");
+  micOn?.addEventListener("click", startMicrophone);
+  micOff?.addEventListener("click", stopMicrophone);
+  document.addEventListener("visibilitychange", () => { if (document.hidden && micActive) stopMicrophone(); });
+  window.addEventListener("pagehide", stopMicrophone);
 
   // The INF_Smart and INF_Clock destinations are not hard-coded without
   // confirmed URLs. Their anchors remain ready for the final addresses.
