@@ -404,8 +404,16 @@ document.addEventListener("DOMContentLoaded", () => {
     renderTrackList();
   });
 
-  // The real <input type="file"> sits transparently over the button, so the
-  // user's tap lands on the input itself (most reliable in Android WebViews).
+  // The file input sits transparently over its visible label. This uses a
+  // direct user activation, which is more reliable in Android WebViews than
+  // calling input.click() from a separate button handler.
+  // Open the native chooser from a direct trusted button gesture. This can
+  // work around label-overlay handling differences in some Android WebViews.
+  importAudioTracks?.addEventListener("click", () => {
+    if (importAudioTracks.classList.contains("is-disabled")) return;
+    try { audioFilePicker?.click(); }
+    catch (error) { alert("This app container did not open the device file picker. Try opening the lounge in Chrome."); }
+  });
   audioFilePicker?.addEventListener("change", async () => {
     const files = [...(audioFilePicker.files || [])];
     if (!files.length) return;
@@ -502,32 +510,22 @@ document.addEventListener("DOMContentLoaded", () => {
     if (track.source === "youtube") {
       playerStage.innerHTML = '<div id="ytPlayer" class="yt-player-host"></div>';
       try {
-        if (!window.YT?.Player) await ensureYoutubeAPI();
-        let fallbackTimer = null;
+        await ensureYoutubeAPI();
         youtubePlayer = new YT.Player("ytPlayer", {
           width: "100%", height: "100%", videoId: track.videoId,
-          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1, mute: 1, controls: 1 },
+          playerVars: { playsinline: 1, rel: 0, modestbranding: 1, autoplay: 1 },
           events: {
-            onReady: (event) => {
-              event.target.playVideo();
-              fallbackTimer = setTimeout(() => {
-                if (!isPlaying) nowPlayingArtist.textContent = "Tap the video once to start playback.";
-              }, 2500);
-            },
+            onReady: (event) => { event.target.playVideo(); },
             onStateChange: (event) => {
-              if (event.data === YT.PlayerState.PLAYING) {
-                isPlaying = true;
-                clearTimeout(fallbackTimer);
-                try { if (event.target.isMuted()) { event.target.unMute(); event.target.setVolume(100); } } catch (_) {}
-                nowPlayingArtist.textContent = track.artist || "YouTube";
-              } else if ([YT.PlayerState.PAUSED, YT.PlayerState.ENDED, YT.PlayerState.CUED].includes(event.data)) isPlaying = false;
+              if (event.data === YT.PlayerState.PLAYING) isPlaying = true;
+              else if ([YT.PlayerState.PAUSED, YT.PlayerState.ENDED, YT.PlayerState.CUED].includes(event.data)) isPlaying = false;
               if (event.data === YT.PlayerState.ENDED) playAdjacent(1);
               updatePlaybackButton();
               renderTrackList();
             },
             onAutoplayBlocked: () => {
               isPlaying = false;
-              nowPlayingArtist.textContent = "Autoplay was blocked. Tap the video to start.";
+              nowPlayingArtist.textContent = "Autoplay was blocked. Tap Play to start the video.";
               updatePlaybackButton();
             },
             onError: (event) => {
