@@ -231,6 +231,18 @@ body.nav-hidden .app-shell { padding-top:var(--page-pad); }
 .mini-wave i { width:3px;height:var(--h,10px);border-radius:5px;background:var(--accent);opacity:.8;box-shadow:0 0 8px var(--accent-glow);animation:waveIdle 1.4s ease-in-out infinite alternate; }
 .mini-wave i:nth-child(3n){--h:19px;animation-delay:-.6s}.mini-wave i:nth-child(4n){--h:14px;animation-delay:-.2s}.mini-wave i:nth-child(5n){--h:23px;animation-delay:-.9s}
 
+/* Live microphone response for the Infinity avatar. */
+.avatar-stage { --audio-level: 0; }
+.avatar-core { transition: filter .18s ease; }
+.avatar-stage .core-halo { opacity: calc(.72 + var(--audio-level) * .28); transform: scale(calc(.94 + var(--audio-level) * .18)); }
+.avatar-stage .infinity-art { filter: drop-shadow(0 0 calc(14px + var(--audio-level) * 25px) rgba(var(--accent-rgb), .62)); }
+.avatar-stage .audio-ring { transform: translate(-50%,-50%) scale(calc(1 + var(--audio-level) * .075)); transition: transform .12s linear, filter .12s linear; filter: brightness(calc(.88 + var(--audio-level) * .85)); }
+.avatar-stage .particle { opacity: calc(.45 + var(--audio-level) * .55); box-shadow: 0 0 calc(12px + var(--audio-level) * 18px) var(--gold), 0 0 calc(24px + var(--audio-level) * 28px) var(--accent-glow); }
+.avatar-stage.is-listening .orbit-inner { box-shadow: 0 0 35px rgba(var(--accent-rgb),.10),inset 0 0 35px rgba(var(--accent-rgb),.08); }
+.avatar-stage.is-muted .audio-ring { filter: brightness(.78); }
+.avatar-footer.is-listening .mini-wave i { animation-duration: .35s; }
+.avatar-footer.is-listening .sound-state-icon { box-shadow: 0 0 18px var(--accent-glow); }
+
 /* 07. Content panel */
 .content-heading { align-items:center;margin-bottom:18px; }
 .content-heading h2 { margin:6px 0 0;font-size:clamp(19px,2vw,25px);font-weight:600;letter-spacing:-.025em; }
