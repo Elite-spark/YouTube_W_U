@@ -451,11 +451,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     return youtubeReadyPromise;
   }
-  async function playTrack(id) {
+
+  // Preload the YouTube API while the user browses the library. This reduces
+  // startup delay on mobile; Android/WebView may still enforce a user gesture.
+  ensureYoutubeAPI().catch(() => {});
+
+  async function playTrack(id, { navigateToVideo = true } = {}) {
     const track = tracks.find((item) => item.id === id);
     if (!track) return;
     currentTrackId = id;
-    showVideo();
+    if (navigateToVideo) showVideo();
     updateNowPlaying(track);
     renderTrackList();
     clearPlayerStage();
@@ -475,6 +480,11 @@ document.addEventListener("DOMContentLoaded", () => {
               if (event.data === YT.PlayerState.ENDED) playAdjacent(1);
               updatePlaybackButton();
               renderTrackList();
+            },
+            onAutoplayBlocked: () => {
+              isPlaying = false;
+              nowPlayingArtist.textContent = "Autoplay was blocked. Tap Play to start the video.";
+              updatePlaybackButton();
             },
             onError: (event) => {
               nowPlayingArtist.textContent = `YouTube playback error (${event.data}). This video may block embedding.`;
@@ -523,7 +533,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!list.length) return;
     const index = getCurrentTrackIndex();
     const nextIndex = (index + direction + list.length) % list.length;
-    playTrack(list[nextIndex].id);
+
+    // Previous/Next changes the active track without changing the user's
+    // current library section. Track-row selection still opens the video view.
+    const isVideoVisible = !videoView.classList.contains("is-hidden");
+    const isSongsVisible = !songList.classList.contains("is-hidden");
+    const isPlaylistsVisible = !playlistGrid.classList.contains("is-hidden");
+    const hasVisibleLibraryView = isVideoVisible || isSongsVisible || isPlaylistsVisible;
+    playTrack(list[nextIndex].id, { navigateToVideo: !hasVisibleLibraryView || isVideoVisible });
   }
   function stopCurrentPlayback() {
     clearPlayerStage();
