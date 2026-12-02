@@ -213,10 +213,10 @@
                 <button class="back-button" id="backToPlaylists" type="button"><i data-lucide="arrow-left"></i> Playlists</button>
                 <div class="library-actions">
                   <button class="library-action" id="addYoutubeTrack" type="button"><i data-lucide="youtube"></i><span>YouTube</span></button>
-                  <button class="library-action file-import-label" id="importAudioTracks" type="button">
+                  <label class="library-action file-import-label" id="importAudioTracks">
                     <i data-lucide="folder-plus"></i><span>Import audio</span>
-                  </button>
-                  <input class="audio-file-picker" id="audioFilePicker" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,audio/mpeg,audio/mp4,audio/wav,audio/ogg" multiple aria-label="Choose audio files">
+                    <input class="audio-file-picker" id="audioFilePicker" type="file" accept="audio/*" multiple aria-label="Choose audio files">
+                  </label>
                 </div>
               </div>
               <div class="track-list" id="trackList">
