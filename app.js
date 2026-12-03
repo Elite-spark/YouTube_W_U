@@ -74,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (document.exitFullscreen) await document.exitFullscreen();
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
       } else {
-        const target = document.documentElement;
+        const target = document.body;
         if (target.requestFullscreen) await target.requestFullscreen();
         else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
         else {
@@ -628,13 +628,11 @@ document.addEventListener("DOMContentLoaded", () => {
   saveTrackMetadata = function() { originalSaveTracks(); updatePlaylistCounts(); };
   renderTrackList();
 
-  // Live microphone-driven avatar. Audio is analysed locally and never recorded.
+  // Live microphone response is limited to the circular rings around Infinity.
+  // The Infinity artwork, footer label/icon and mini-wave remain independent.
   const micOn = document.getElementById("micOn");
   const micOff = document.getElementById("micOff");
   const avatarStage = document.querySelector(".avatar-stage");
-  const avatarFooter = document.querySelector(".avatar-footer");
-  const soundStateTitle = document.querySelector(".sound-state strong");
-  const soundStateHint = document.querySelector(".sound-state small");
   const ringBars = [...document.querySelectorAll(".audio-ring .ring-bar")];
   let micStream = null;
   let micContext = null;
@@ -643,17 +641,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let micActive = false;
   let smoothedLevel = 0;
 
-  function setMicUI(active, title, hint) {
+  function setMicUI(active) {
     micOn?.classList.toggle("is-on", active);
     micOff?.classList.toggle("is-on", !active);
     avatarStage?.classList.toggle("is-listening", active);
     avatarStage?.classList.toggle("is-muted", !active);
-    avatarFooter?.classList.toggle("is-listening", active);
-    if (soundStateTitle) soundStateTitle.textContent = title;
-    if (soundStateHint) soundStateHint.textContent = hint;
     if (!active) {
       avatarStage?.style.setProperty("--audio-level", "0");
-      ringBars.forEach((bar, index) => { bar.style.height = ""; bar.style.opacity = ""; });
+      ringBars.forEach((bar) => { bar.style.height = ""; bar.style.opacity = ""; });
     }
   }
 
@@ -667,7 +662,7 @@ document.addEventListener("DOMContentLoaded", () => {
     micContext = null;
     micAnalyser = null;
     smoothedLevel = 0;
-    setMicUI(false, "Sound response", "Microphone is off");
+    setMicUI(false);
   }
 
   function animateAvatarAudio() {
@@ -675,29 +670,30 @@ document.addEventListener("DOMContentLoaded", () => {
     const samples = new Uint8Array(micAnalyser.frequencyBinCount);
     micAnalyser.getByteFrequencyData(samples);
     let total = 0;
-    for (let i = 0; i < samples.length; i++) total += samples[i];
-    const raw = samples.length ? total / samples.length / 128 : 0;
-    smoothedLevel += (Math.min(1, raw * 1.9) - smoothedLevel) * (raw > smoothedLevel ? .34 : .12);
+    // Ignore the very lowest bins (handling noise/rumble) for steadier response.
+    for (let i = 2; i < Math.min(samples.length, 42); i++) total += samples[i];
+    const count = Math.max(1, Math.min(samples.length, 42) - 2);
+    const raw = total / count / 255;
+    // Medium sensitivity: audible speech/music produces a clear but controlled ring motion.
+    const targetLevel = Math.max(0, Math.min(1, (raw - .018) * 4.2));
+    smoothedLevel += (targetLevel - smoothedLevel) * (targetLevel > smoothedLevel ? .30 : .16);
     const level = Math.max(0, Math.min(1, smoothedLevel));
     avatarStage?.style.setProperty("--audio-level", level.toFixed(3));
+
     ringBars.forEach((bar, index) => {
-      const sample = samples[(index * 3) % samples.length] / 255;
-      const pulse = Math.max(.08, sample * .72 + level * .28);
+      const bin = 2 + ((index * 2) % Math.max(1, count));
+      const sample = (samples[bin] || 0) / 255;
+      const pulse = Math.max(level * .38, sample * .78 + level * .22);
       const base = index % 5 === 0 ? 21 : index % 3 === 0 ? 15 : 10;
-      bar.style.height = `${base + pulse * (10 + level * 28)}px`;
-      bar.style.opacity = String(.48 + pulse * .5);
+      bar.style.height = `${base + pulse * 31}px`;
+      bar.style.opacity = String(.58 + pulse * .42);
     });
-    if (soundStateTitle) soundStateTitle.textContent = level < .035 ? "Listening quietly" : level < .28 ? "Soft sound detected" : level < .62 ? "Sound in motion" : "High energy detected";
-    if (soundStateHint) soundStateHint.textContent = level < .035 ? "Waiting for your rhythm" : "Avatar responding to your sound";
     micFrame = requestAnimationFrame(animateAvatarAudio);
   }
 
   async function startMicrophone() {
     if (micActive) return;
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setMicUI(false, "Microphone unavailable", "Open in a secure browser or supported app");
-      return;
-    }
+    if (!navigator.mediaDevices?.getUserMedia) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
       micStream = stream;
@@ -707,18 +703,18 @@ document.addEventListener("DOMContentLoaded", () => {
       if (micContext.state === "suspended") await micContext.resume();
       micAnalyser = micContext.createAnalyser();
       micAnalyser.fftSize = 256;
-      micAnalyser.smoothingTimeConstant = .72;
+      micAnalyser.smoothingTimeConstant = .68;
       micContext.createMediaStreamSource(stream).connect(micAnalyser);
       micActive = true;
-      setMicUI(true, "Microphone active", "Waiting for your rhythm");
+      setMicUI(true);
       animateAvatarAudio();
     } catch (error) {
       stopMicrophone();
-      setMicUI(false, "Microphone unavailable", error.name === "NotAllowedError" ? "Allow microphone access to activate" : "Could not start audio response");
+      console.warn("Microphone could not be started.", error);
     }
   }
 
-  setMicUI(false, "Sound response", "Microphone is off");
+  setMicUI(false);
   micOn?.addEventListener("click", startMicrophone);
   micOff?.addEventListener("click", stopMicrophone);
   document.addEventListener("visibilitychange", () => { if (document.hidden && micActive) stopMicrophone(); });
